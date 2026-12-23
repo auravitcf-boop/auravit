@@ -3,8 +3,7 @@ import { friendlyError } from "@/utils/validation";
 import { useState } from "react";
 import type React from "react";
 import { Bike, CalendarRange, DollarSign, FileText, Globe, Loader2, Percent, Plus, Repeat, ShoppingCart, Sparkles, Ticket, Truck, UserRound } from "lucide-react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { brDate, couponRuleTags, readCouponRules, saveCouponRules, todaySaoPaulo } from "@/services/coupon-rules";
+import { brDate, couponRuleTags, todaySaoPaulo } from "@/services/coupon-rules";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -52,13 +51,10 @@ export function CouponsSection() {
   const [maxUses, setMaxUses] = useState("");
   const [minSubtotal, setMinSubtotal] = useState("");
   const [scope, setScope] = useState<Coupon["deliveryScope"]>("any");
-  // Validade e limites (guardados à parte, ver services/coupon-rules.ts).
   const [startsOn, setStartsOn] = useState("");
   const [endsOn, setEndsOn] = useState("");
   const [perClient, setPerClient] = useState("");
   const [firstPurchase, setFirstPurchase] = useState(false);
-  const qc = useQueryClient();
-  const { data: rules = {} } = useQuery({ queryKey: ["coupon-rules"], queryFn: readCouponRules, staleTime: 30_000 });
 
   const add = async () => {
     const c = code.trim();
@@ -74,13 +70,7 @@ export function CouponsSection() {
     const per = Math.floor(Number(perClient)) || 0;
     if (perClient && per < 1) return toast.error("Usos por cliente: informe 1 ou mais, ou deixe vazio.");
     try {
-      await upsert.mutateAsync({ code: c, type, value: type === "free_shipping" ? 0 : v, maxUses: m, active: true, minSubtotal: min > 0 ? min : null, deliveryScope: scope });
-      try {
-        await saveCouponRules(c, { startsOn: startsOn || null, endsOn: endsOn || null, perClient: per || null, firstPurchase });
-        qc.invalidateQueries({ queryKey: ["coupon-rules"] });
-      } catch (e) {
-        toast.error(friendlyError(e, "O cupom foi criado, mas a validade não foi salva. Tente de novo."));
-      }
+      await upsert.mutateAsync({ code: c, type, value: type === "free_shipping" ? 0 : v, maxUses: m, active: true, minSubtotal: min > 0 ? min : null, deliveryScope: scope, startsOn: startsOn || null, endsOn: endsOn || null, perClient: per || null, firstPurchase });
       setCode(""); setValue(""); setMaxUses(""); setMinSubtotal(""); setScope("any");
       setStartsOn(""); setEndsOn(""); setPerClient(""); setFirstPurchase(false);
       toast.success("Cupom criado");
@@ -256,9 +246,6 @@ export function CouponsSection() {
                       remove.mutate(c.id, {
                         onSuccess: () => {
                           toast.success(`Cupom ${c.code} excluído`);
-                          // Um cupom novo com o mesmo código não herda a validade do antigo.
-                          if (rules[c.code.toUpperCase()])
-                            void saveCouponRules(c.code, null).then(() => qc.invalidateQueries({ queryKey: ["coupon-rules"] }));
                         },
                         onError: (e) => toast.error(friendlyError(e, "Não foi possível excluir o cupom.")),
                       })
@@ -267,9 +254,9 @@ export function CouponsSection() {
                   />
                 </div>
                 <p className="text-xs text-muted-foreground">{describe(c)}</p>
-                {couponRuleTags(rules[c.code.toUpperCase()]).length > 0 && (
+                {couponRuleTags(c).length > 0 && (
                   <div className="flex flex-wrap gap-1.5">
-                    {couponRuleTags(rules[c.code.toUpperCase()]).map((t) => (
+                    {couponRuleTags(c).map((t) => (
                       <span
                         key={t}
                         className={`rounded-md px-2 py-0.5 text-[11px] font-bold ${t.startsWith("venceu") ? "bg-amber-500/15 text-amber-400" : "bg-primary/15 text-primary"}`}

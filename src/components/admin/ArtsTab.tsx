@@ -24,16 +24,16 @@ const RECORTES: Record<string, { img: string; cor: string; foto?: boolean }> = {
   "ad3e0877-f138-4ffc-9f1b-74070c74c7c2": { img: "tg-12-5", cor: "#1d4c9c" },
   "7dfb6b7c-e568-4baf-90a6-ac0e1cf95ada": { img: "tirzec", cor: "#9a7410" },
   "71886dd9-d446-489b-9d73-ba56f10f82cc": { img: "gluconex", cor: "#17326f" },
-  "2c0417edf6f522d87866ba03047163b0260eb94c": { img: "lipoless", cor: "#1f2f9e" },
-  c61b97742aea0117e2655417dd6e66fa6754ebad: { img: "tirzedral", cor: "#9c1418" },
-  "c53f6c67-3608-4c48-b5f0-d7ac2fac6a4c": { img: "lipoland", cor: "#8a1c56" },
+  "lipoless-15mg": { img: "lipoless", cor: "#1f2f9e" },
+  "tirzedral-15mg": { img: "tirzedral", cor: "#9c1418" },
+  "lipoland-15mg": { img: "lipoland", cor: "#8a1c56" },
   "ad7a854a-978a-45e6-a0ea-3db604566bcd": { img: "sabah-sugar", cor: "#a04f66" },
   "0749953a-7ccd-4565-9414-5a0c18d1422a": { img: "sabah-delilah", cor: "#54277f" },
   "9aad6a39-5d95-4e9a-949c-2d0d6dfdab64": { img: "sabah", cor: "#661230" },
   "89704da9-7578-498d-b74f-c522aab11d5d": { img: "yara-candy", cor: "#c02a60" },
-  "2a751d26-8aaa-4997-a723-028d99ce4458": { img: "maleka", cor: "#63298a" },
-  // Site de origem não deixa salvar a foto; cópia local, com fundo.
-  "ATACADO-USA-RETATRUTIDE": { img: "retatrutide", cor: "#0870c9", foto: true },
+  "club-de-nuit-maleka": { img: "maleka", cor: "#63298a" },
+  // Foto com fundo.
+  "retatrutide-40mg": { img: "retatrutide", cor: "#0870c9", foto: true },
 };
 
 const ESTILOS: { id: EstiloArte; nome: string; cor: string }[] = [

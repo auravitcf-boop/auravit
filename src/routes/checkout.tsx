@@ -47,7 +47,7 @@ import {
   type CouponRules,
 } from "@/utils/coupon";
 import { validateCoupon } from "@/services/db";
-import { couponExtraBlock, couponRulesFor, myCouponHistory } from "@/services/coupon-rules";
+import { couponExtraBlock, myCouponHistory, type CouponExtraRules } from "@/services/coupon-rules";
 
 import { useAuth } from "@/hooks/useAuth";
 import { createOrder, ensureMyClient } from "@/services/db";
@@ -351,13 +351,12 @@ function CheckoutPage() {
   const standardShipping: number = standardShippingRaw ?? 0;
   const baseShipping = shippingMethod === "motoboy" ? motoboyFee : standardShipping;
 
-  const [coupon, setCoupon] = useState<(AppliedCoupon & CouponRules) | null>(null);
+  const [coupon, setCoupon] = useState<(AppliedCoupon & CouponRules & CouponExtraRules) | null>(null);
   const [couponInput, setCouponInput] = useState("");
   const [couponError, setCouponError] = useState<string | null>(null);
   const [couponLoading, setCouponLoading] = useState(false);
-  /** Validade, usos por cliente e 1ª compra (regras guardadas fora do banco). */
-  const couponExtraCheck = async (code: string): Promise<string | null> => {
-    const rules = await couponRulesFor(code);
+  /** Validade, usos por cliente e 1ª compra (o banco confere de novo ao criar o pedido). */
+  const couponExtraCheck = async (code: string, rules: CouponExtraRules): Promise<string | null> => {
     if (!rules.startsOn && !rules.endsOn && !rules.perClient && !rules.firstPurchase) return null;
     const history = rules.perClient || rules.firstPurchase ? await myCouponHistory() : [];
     return couponExtraBlock(rules, code, history);
@@ -370,8 +369,8 @@ function CheckoutPage() {
     try {
       const res = await validateCoupon(code);
       if (res.ok) {
-        const rules = { minSubtotal: res.minSubtotal, deliveryScope: res.deliveryScope };
-        const blocked = couponEligibility(subtotal, shippingMethod, rules) ?? (await couponExtraCheck(res.code));
+        const { ok: _ok, code: _code, type: _type, value: _value, ...rules } = res;
+        const blocked = couponEligibility(subtotal, shippingMethod, rules) ?? (await couponExtraCheck(res.code, rules));
         if (blocked) setCouponError(blocked);
         else {
           setCoupon({ code: res.code, type: res.type, value: res.value, ...rules });
@@ -575,7 +574,7 @@ function CheckoutPage() {
     setBusy(true);
     // O cupom pode ter vencido (ou já ter sido usado) desde que foi aplicado.
     if (coupon) {
-      const blocked = await couponExtraCheck(coupon.code).catch(() => null);
+      const blocked = await couponExtraCheck(coupon.code, coupon).catch(() => null);
       if (blocked) {
         setCoupon(null);
         setCouponError(blocked);

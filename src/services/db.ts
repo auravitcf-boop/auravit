@@ -1,3 +1,4 @@
+import type { CouponExtraRules } from "@/services/coupon-rules";
 import { createOrdersSync, type OrderStamp } from "@/services/orders-sync";
 import { supabase } from "@/integrations/supabase/client";
 import type {
@@ -1750,7 +1751,7 @@ export type Coupon = {
   active: boolean;
   minSubtotal: number | null;
   deliveryScope: "any" | "motoboy" | "carrier";
-};
+} & CouponExtraRules;
 export async function listCoupons(): Promise<Coupon[]> {
   const { data, error } = await (supabase as any).from("coupons").select("*").order("created_at", { ascending: false });
   if (error) throw error;
@@ -1764,6 +1765,10 @@ export async function listCoupons(): Promise<Coupon[]> {
     active: !!r.active,
     minSubtotal: r.min_subtotal != null ? Number(r.min_subtotal) : null,
     deliveryScope: r.delivery_scope ?? "any",
+    startsOn: r.starts_on ?? null,
+    endsOn: r.ends_on ?? null,
+    perClient: r.per_client ?? null,
+    firstPurchase: !!r.first_purchase,
   }));
 }
 export async function upsertCoupon(c: Partial<Coupon>) {
@@ -1775,6 +1780,10 @@ export async function upsertCoupon(c: Partial<Coupon>) {
   if (c.active !== undefined) row.active = c.active;
   if (c.minSubtotal !== undefined) row.min_subtotal = c.minSubtotal;
   if (c.deliveryScope !== undefined) row.delivery_scope = c.deliveryScope;
+  if (c.startsOn !== undefined) row.starts_on = c.startsOn;
+  if (c.endsOn !== undefined) row.ends_on = c.endsOn;
+  if (c.perClient !== undefined) row.per_client = c.perClient;
+  if (c.firstPurchase !== undefined) row.first_purchase = c.firstPurchase;
   const q = c.id
     ? (supabase as any).from("coupons").update(row).eq("id", c.id)
     : (supabase as any).from("coupons").insert(row);
@@ -1786,14 +1795,14 @@ export async function deleteCoupon(id: string) {
   if (error) throw error;
 }
 export async function validateCoupon(code: string): Promise<
-  | {
+  | ({
       ok: true;
       code: string;
       type: Coupon["type"];
       value: number;
       minSubtotal: number | null;
       deliveryScope: Coupon["deliveryScope"];
-    }
+    } & CouponExtraRules)
   | { ok: false; error: string }
 > {
   const { data, error } = await (supabase as any).rpc("validate_coupon", { _code: code });
