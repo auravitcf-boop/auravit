@@ -1,31 +1,34 @@
 import { createFileRoute, Link, useParams, useSearch } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import {
-  CalendarDays,
-  Truck,
-  ShieldAlert,
-  UserRound,
-  RefreshCw,
-  Phone,
-  LogOut,
   ArrowRight,
-  Play,
-  CircleCheck,
+  Check,
   LockKeyhole,
+  LogOut,
   Moon,
+  Phone,
+  Play,
+  RefreshCw,
+  ShieldAlert,
   Sun,
-  Package,
-  Wallet,
+  Truck,
 } from "lucide-react";
 
+import { AccessShell } from "@/components/auth/AccessShell";
 import { Logo } from "@/components/brand/Logo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { brl, maskPhone, previewImageMeta } from "@/utils/format";
-import { useRoutes, useRouteMutations, useRoutesByPhone, usePhoneRouteMutations } from "@/hooks/useRoutes";
-import { StopCard } from "@/components/routes/StopCard";
+import { cn } from "@/lib/utils";
+import { maskPhone, previewImageMeta } from "@/utils/format";
+import {
+  useRoutes,
+  useRouteMutations,
+  useRoutesByPhone,
+  usePhoneRouteMutations,
+} from "@/hooks/useRoutes";
+import { RouteStopCard } from "@/components/routes/RouteStopCard";
 import { getRouteLinkByCode, type DeliveryRoute } from "@/services/routes";
+import type { PaymentMethod } from "@/types";
 
 const PHONE_KEY = "auravit:deliverer-phone";
 const THEME_KEY = "auravit:routes-theme";
@@ -41,7 +44,8 @@ export const Route = createFileRoute("/rotas")({
       { title: "Minhas rotas de entrega | Auravit" },
       {
         name: "description",
-        content: "Área do entregador Auravit: veja as entregas liberadas da sua rota, valores a cobrar e contatos.",
+        content:
+          "Área do entregador Auravit: veja as entregas liberadas da sua rota, valores a cobrar e contatos.",
       },
       { name: "robots", content: "noindex, nofollow" },
       { property: "og:title", content: "Rota de entrega · Auravit" },
@@ -81,7 +85,8 @@ function ShortRouteLink({ code }: { code: string }) {
     return () => controller.abort();
   }, [code, attempt]);
 
-  if (state === "ok" && link) return <RotasView routeId={link.id} secureToken={link.token ?? undefined} />;
+  if (state === "ok" && link)
+    return <RotasView routeId={link.id} secureToken={link.token ?? undefined} />;
   if (state === "loading")
     return (
       <div className="grid min-h-screen place-items-center bg-background text-sm text-muted-foreground">
@@ -96,10 +101,15 @@ function ShortRouteLink({ code }: { code: string }) {
           {state === "error" ? "Não foi possível abrir a rota" : "Rota não encontrada"}
         </p>
         <p className="mt-2 text-sm text-muted-foreground">
-          {state === "error" ? "Verifique sua conexão e tente novamente." : "Confira se o link foi copiado inteiro."}
+          {state === "error"
+            ? "Verifique sua conexão e tente novamente."
+            : "Confira se o link foi copiado inteiro."}
         </p>
         {state === "error" ? (
-          <Button className="mt-6 h-12 w-full rounded-full font-semibold" onClick={() => setAttempt((a) => a + 1)}>
+          <Button
+            className="mt-6 h-12 w-full rounded-full font-semibold"
+            onClick={() => setAttempt((a) => a + 1)}
+          >
             Tentar novamente
           </Button>
         ) : (
@@ -148,7 +158,14 @@ function RotasView({ routeId, secureToken }: { routeId?: string; secureToken?: s
       </div>
     );
   if (isTokenView && routeId && secureToken)
-    return <TokenRoutesView routeId={routeId} token={secureToken} theme={theme} onToggleTheme={toggleTheme} />;
+    return (
+      <TokenRoutesView
+        routeId={routeId}
+        token={secureToken}
+        theme={theme}
+        onToggleTheme={toggleTheme}
+      />
+    );
   if (!phone) {
     return (
       <PhoneGate
@@ -175,298 +192,347 @@ function RotasView({ routeId, secureToken }: { routeId?: string; secureToken?: s
   );
 }
 
-/* ------------------------------- Shell ------------------------------- */
+/* ------------------------------- Tela ------------------------------- */
 
-function ThemeToggle({ theme, onToggle }: { theme: RoutesTheme; onToggle: () => void }) {
-  const label = theme === "light" ? "Usar tema escuro" : "Usar tema claro";
+function HeaderButton({
+  label,
+  onClick,
+  disabled,
+  children,
+}: {
+  label: string;
+  onClick: () => void;
+  disabled?: boolean;
+  children: React.ReactNode;
+}) {
   return (
-    <TooltipProvider delayDuration={300}>
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <Button
-            type="button"
-            variant="outline"
-            size="icon"
-            onClick={onToggle}
-            aria-label={label}
-            className="h-10 w-10 rounded-lg text-muted-foreground hover:text-foreground"
-          >
-            {theme === "light" ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
-          </Button>
-        </TooltipTrigger>
-        <TooltipContent side="bottom">{label}</TooltipContent>
-      </Tooltip>
-    </TooltipProvider>
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      aria-label={label}
+      title={label}
+      className="grid h-11 w-11 place-items-center rounded-full text-primary-foreground transition hover:bg-white/15"
+    >
+      {children}
+    </button>
   );
 }
 
+function ThemeIcon({ theme }: { theme: RoutesTheme }) {
+  return theme === "light" ? <Moon className="h-5 w-5" /> : <Sun className="h-5 w-5" />;
+}
+const themeLabel = (theme: RoutesTheme) =>
+  theme === "light" ? "Usar tema escuro" : "Usar tema claro";
+
 function Shell({
-  name,
+  title = "Minhas rotas",
+  subtitle,
+  progress,
+  onRefresh,
+  refreshing,
   onLogout,
   theme,
   onToggleTheme,
   children,
 }: {
-  name?: string;
+  title?: string;
+  subtitle?: string | null;
+  /** Parte da rota já entregue, de 0 a 1 (sem valor = sem barra). */
+  progress?: number;
+  onRefresh?: () => void;
+  refreshing?: boolean;
   onLogout?: () => void;
   theme: RoutesTheme;
   onToggleTheme: () => void;
   children: React.ReactNode;
 }) {
   return (
-    <div className="min-h-screen bg-secondary font-sans text-foreground">
-      <header className="sticky top-0 z-30 border-b border-border bg-background/95 px-4 py-3 shadow-subtle backdrop-blur-md sm:px-6 sm:py-4">
-        <div className="container mx-auto flex max-w-5xl items-center justify-between">
-          <Link to="/" aria-label="Início" className="transition-opacity hover:opacity-80">
-            <Logo tagline={false} />
-          </Link>
-          <div className="flex items-center gap-3">
-            <div className="hidden text-right sm:block">
-              <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-muted-foreground">Entregador</p>
-              <p className="text-xs font-bold text-foreground">{name ?? "Acesso via Link"}</p>
+    <div className="min-h-dvh bg-background pb-10 font-sans text-foreground">
+      <header className="hero-blue rounded-b-[28px] pb-20 pt-2.5">
+        <div className="mx-auto max-w-[1060px] px-4">
+          <div className="flex items-center justify-between">
+            <Link to="/" aria-label="Auravit, ir para a loja">
+              <Logo size={38} onBlue className="text-lg" />
+            </Link>
+            <div className="flex items-center gap-1">
+              {onRefresh && (
+                <HeaderButton label="Atualizar" onClick={onRefresh} disabled={refreshing}>
+                  <RefreshCw className={cn("h-5 w-5", refreshing && "animate-spin")} />
+                </HeaderButton>
+              )}
+              <HeaderButton label={themeLabel(theme)} onClick={onToggleTheme}>
+                <ThemeIcon theme={theme} />
+              </HeaderButton>
+              {onLogout && (
+                <HeaderButton label="Sair" onClick={onLogout}>
+                  <LogOut className="h-5 w-5" />
+                </HeaderButton>
+              )}
             </div>
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-border bg-card shadow-sm">
-              <UserRound className="h-5 w-5 text-muted-foreground" />
-            </div>
-            <ThemeToggle theme={theme} onToggle={onToggleTheme} />
-            {onLogout && (
-              <Button
-                type="button"
-                variant="outline"
-                size="icon"
-                onClick={onLogout}
-                aria-label="Sair"
-                className="h-10 w-10 rounded-lg text-muted-foreground hover:text-foreground"
-              >
-                <LogOut className="h-4 w-4" />
-              </Button>
-            )}
           </div>
+          <h1 className="mt-3.5 font-display text-[26px] font-extrabold leading-tight tracking-tight sm:text-[32px]">
+            {title}
+          </h1>
+          {subtitle && <p className="text-[15px] text-primary-foreground/85">{subtitle}</p>}
+          {progress !== undefined && (
+            <div
+              role="progressbar"
+              aria-label="Entregas feitas"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={Math.round(progress * 100)}
+              className="mt-3.5 h-[7px] overflow-hidden rounded-full bg-white/25"
+            >
+              <div
+                className="h-full rounded-full bg-white transition-all"
+                style={{ width: `${progress * 100}%` }}
+              />
+            </div>
+          )}
         </div>
       </header>
-
-      <main className="container mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-16">
-        <div className="mb-8 space-y-2 text-center sm:mb-10">
-          <p className="text-[11px] font-bold uppercase tracking-[0.3em] text-primary">Logística & Entregas</p>
-          <h1 className="font-display text-3xl font-bold tracking-tight text-foreground sm:text-5xl">Minhas rotas</h1>
-        </div>
-        {children}
-      </main>
+      <main className="mx-auto -mt-14 max-w-[1060px] px-4">{children}</main>
     </div>
   );
 }
 
-function RoutesOverview({
+function Notice({
+  icon,
+  title,
+  text,
+  children,
+}: {
+  icon: React.ReactNode;
+  title: string;
+  text: string;
+  children?: React.ReactNode;
+}) {
+  return (
+    <div className="card-float flex flex-col items-center px-6 py-9 text-center">
+      <span className="grid h-14 w-14 place-items-center rounded-full bg-primary/10 text-primary">
+        {icon}
+      </span>
+      <h2 className="mt-3 font-display text-xl font-extrabold tracking-tight">{title}</h2>
+      <p className="mt-1.5 max-w-xs text-sm leading-relaxed text-muted-foreground">{text}</p>
+      {children && <div className="mt-5 w-full max-w-[300px]">{children}</div>}
+    </div>
+  );
+}
+
+/** "Hoje, 23 de dezembro" ou "24 de dezembro". */
+function routeDay(date: string) {
+  const day = new Date(`${date}T12:00:00`).toLocaleDateString("pt-BR", {
+    day: "numeric",
+    month: "long",
+  });
+  return date === new Date().toLocaleDateString("en-CA") ? `Hoje, ${day}` : day;
+}
+
+function Segmented<T extends string>({
+  label,
+  value,
+  options,
+  onChange,
+  className,
+}: {
+  label: string;
+  value: T;
+  options: { id: T; name: string }[];
+  onChange: (id: T) => void;
+  className?: string;
+}) {
+  return (
+    <div
+      role="group"
+      aria-label={label}
+      className={cn("flex rounded-full bg-card p-[5px] shadow-[var(--shadow-soft)]", className)}
+    >
+      {options.map((o) => (
+        <button
+          key={o.id}
+          type="button"
+          aria-pressed={value === o.id}
+          onClick={() => onChange(o.id)}
+          className={cn(
+            "h-11 min-w-0 flex-1 truncate rounded-full px-4 text-[15px] font-bold transition",
+            value === o.id
+              ? "bg-primary text-primary-foreground"
+              : "text-muted-foreground hover:text-foreground",
+          )}
+        >
+          {o.name}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** Rotas do entregador (por telefone ou por link): uma rota por vez, com "Faltam" e "Entregues". */
+function RoutesScreen({
   routes,
-  onRefresh,
-  refreshing,
+  loading,
   emptyTitle,
   emptyText,
-}: {
-  routes: {
-    name?: string | null;
-    routeDate?: string | null;
-    stops: { done: boolean; amount: number; prepaid?: boolean }[];
-  }[];
-  onRefresh: () => void;
-  refreshing?: boolean;
-  emptyTitle: string;
-  emptyText: string;
-}) {
-  const todayIso = new Date().toLocaleDateString("en-CA");
-  const stops = routes.flatMap((r) => r.stops);
-  const todayStops = routes.filter((r) => !r.routeDate || r.routeDate === todayIso).flatMap((r) => r.stops);
-  const done = stops.filter((s) => s.done).length;
-  const toReceive = stops.filter((s) => !s.done && !s.prepaid).reduce((a, s) => a + (Number(s.amount) || 0), 0);
-  const has = routes.length > 0;
-  return (
-    <div className="mb-8 space-y-4">
-      <section className="relative overflow-hidden rounded-[24px] brand-gradient p-6 text-primary-foreground shadow-none sm:p-10">
-        <div
-          className="pointer-events-none absolute inset-y-0 right-0 w-1/2 opacity-40"
-          style={{
-            backgroundImage: "radial-gradient(currentColor 1.5px, transparent 1.5px)",
-            backgroundSize: "22px 22px",
-            maskImage: "linear-gradient(to left, black, transparent)",
-          }}
-        />
-        <div className="relative">
-          <Truck className="h-12 w-12 sm:h-14 sm:w-14" />
-          <h2 className="mt-4 font-display text-2xl font-bold sm:text-3xl">
-            {has
-              ? routes.length === 1
-                ? routes[0].name || "Rota ativa"
-                : `${routes.length} rotas ativas`
-              : emptyTitle}
-          </h2>
-          <p className="mt-1 text-sm opacity-90 sm:text-base">
-            {has ? `${done} de ${stops.length} entregas concluídas` : emptyText}
-          </p>
-          <Button
-            type="button"
-            variant="secondary"
-            onClick={onRefresh}
-            disabled={refreshing}
-            className="mt-6 h-11 rounded-full bg-background px-6 font-semibold text-primary hover:bg-background/90"
-          >
-            <RefreshCw className={`mr-2 h-4 w-4 ${refreshing ? "animate-spin" : ""}`} /> Atualizar
-          </Button>
-        </div>
-      </section>
-    </div>
-  );
-}
-
-function EmptyState({ title, description }: { title: string; description: string }) {
-  return (
-    <div className="rounded-lg border border-dashed border-border bg-card p-6 text-center shadow-subtle sm:p-12">
-      <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-lg border border-border bg-muted">
-        <Truck className="h-8 w-8 text-muted-foreground" />
-      </div>
-      <h2 className="font-display text-xl font-bold text-foreground">{title}</h2>
-      <p className="mx-auto mt-2 max-w-xs text-sm text-muted-foreground">{description}</p>
-    </div>
-  );
-}
-
-function RouteList({
-  routes,
+  onRefresh,
+  refreshing,
+  onLogout,
+  theme,
+  onToggleTheme,
   onStart,
   startingRouteId,
   onToggleDone,
   onUpdatePayment,
-  onRefresh,
-  refreshing,
 }: {
   routes: DeliveryRoute[];
+  loading: boolean;
+  emptyTitle: string;
+  emptyText: string;
   onRefresh: () => void;
-  refreshing?: boolean;
+  refreshing: boolean;
+  onLogout?: () => void;
+  theme: RoutesTheme;
+  onToggleTheme: () => void;
   onStart: (routeId: string) => void;
   startingRouteId?: string;
   onToggleDone: (stopId: string, done: boolean) => void;
-  onUpdatePayment: (stopId: string, method: any, installments?: number | null) => void;
+  onUpdatePayment: (stopId: string, method: PaymentMethod, installments: number | null) => void;
 }) {
-  const [openStopId, setOpenStopId] = useState<string | null>(null);
-  return (
-    <div className="space-y-8">
-      {routes.map((r) => {
-        const started = Boolean(r.startedAt);
-        const total = r.stops.reduce((s, x) => s + (x.prepaid ? 0 : x.amount), 0);
-        const doneCount = r.stops.filter((s) => s.done).length;
-        const pct = r.stops.length ? Math.round((doneCount / r.stops.length) * 100) : 0;
-        return (
-          <section key={r.id} className="overflow-hidden rounded-2xl border border-border bg-card">
-            <div className="relative overflow-hidden brand-gradient p-5 text-primary-foreground sm:p-7">
-              <div
-                className="pointer-events-none absolute inset-y-0 right-0 w-1/2 opacity-40"
-                style={{
-                  backgroundImage: "radial-gradient(currentColor 1.5px, transparent 1.5px)",
-                  backgroundSize: "22px 22px",
-                  maskImage: "linear-gradient(to left, black, transparent)",
-                }}
-              />
-              <div className="relative flex flex-wrap items-start justify-between gap-3">
-                <div>
-                  <Truck className="mb-3 h-10 w-10 sm:h-12 sm:w-12" />
-                  <h2 className="font-display text-xl font-bold tracking-tight sm:text-2xl">{r.name}</h2>
-                  <div className="mt-2 flex flex-wrap items-center gap-2">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-primary-foreground/15 px-3 py-1 text-xs font-semibold">
-                      <CalendarDays className="h-3.5 w-3.5" />
-                      {new Date(`${r.routeDate}T12:00:00`).toLocaleDateString("pt-BR")}
-                    </span>
-                    <span className="rounded-full bg-primary-foreground/15 px-3 py-1 text-xs font-semibold">
-                      {started ? `${doneCount}/${r.stops.length} concluídas` : "Aguardando início"}
-                    </span>
-                  </div>
-                </div>
-                {!started && (
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    onClick={() => onStart(r.id)}
-                    disabled={startingRouteId === r.id}
-                    className="h-11 rounded-full px-6 font-bold"
-                  >
-                    {startingRouteId === r.id ? (
-                      <RefreshCw className="mr-2 h-4 w-4 animate-spin" />
-                    ) : (
-                      <Play className="mr-2 h-4 w-4" />
-                    )}
-                    {startingRouteId === r.id ? "Iniciando…" : "Iniciar rota"}
-                  </Button>
-                )}
-              </div>
-              <Button
-                type="button"
-                variant="secondary"
-                onClick={onRefresh}
-                disabled={refreshing}
-                className="relative mt-4 h-10 rounded-full bg-background px-5 font-semibold text-primary hover:bg-background/90"
-              >
-                <RefreshCw className={`mr-2 h-4 w-4 ${refreshing ? "animate-spin" : ""}`} /> Atualizar
-              </Button>
-              {started && (
-                <div className="relative mt-5">
-                  <p className="text-xs opacity-80">Total a cobrar</p>
-                  <div className="num font-display text-3xl font-bold">{brl(total)}</div>
-                  <div className="mt-3 flex items-center gap-3">
-                    <div className="h-2 flex-1 overflow-hidden rounded-full bg-primary-foreground/25">
-                      <div
-                        className="h-full rounded-full bg-primary-foreground transition-all"
-                        style={{ width: `${pct}%` }}
-                      />
-                    </div>
-                    <span className="text-xs font-semibold">{pct}%</span>
-                  </div>
-                </div>
-              )}
-            </div>
+  const [picked, setPicked] = useState<string | null>(null);
+  const [tab, setTab] = useState<"faltam" | "entregues">("faltam");
+  /** Entregas com Pix confirmado agora: não voltam a mostrar "Cobrar" ao trocar de aba. */
+  const [pixPaid, setPixPaid] = useState<string[]>([]);
+  const shell = { onRefresh, refreshing, onLogout, theme, onToggleTheme };
+  const route = routes.find((r) => r.id === picked) ?? routes[0];
 
-            {started ? (
-              <div className="space-y-3 bg-secondary p-3 sm:p-6">
-                {[...r.stops]
-                  .sort((a, b) => (a.done === b.done ? 0 : a.done ? 1 : -1))
-                  .map((s, i) => (
-                    <StopCard
-                      key={s.id}
-                      stopId={s.id}
-                      index={i}
-                      clientName={s.clientName}
-                      whatsapp={s.whatsapp}
-                      address={s.address}
-                      amount={s.amount}
-                      prepaid={s.prepaid}
-                      paymentMethod={s.paymentMethod}
-                      installments={s.installments ?? undefined}
-                      done={s.done}
-                      open={openStopId === s.id}
-                      onOpenChange={(v) => setOpenStopId(v ? s.id : null)}
-                      onToggleDone={() => {
-                        onToggleDone(s.id, !s.done);
-                        setOpenStopId(null);
-                      }}
-                      onUpdatePayment={(method) =>
-                        onUpdatePayment(s.id, method, method === "cartao" ? s.installments : null)
-                      }
-                      onUpdateInstallments={(n) => onUpdatePayment(s.id, "cartao", n)}
-                    />
-                  ))}
+  if (loading || !route)
+    return (
+      <Shell {...shell}>
+        {loading ? (
+          <div className="card-float flex items-center gap-3 p-6 text-sm text-muted-foreground">
+            <RefreshCw className="h-4 w-4 animate-spin text-primary" /> Carregando suas rotas…
+          </div>
+        ) : (
+          <Notice icon={<Truck className="h-6 w-6" />} title={emptyTitle} text={emptyText} />
+        )}
+      </Shell>
+    );
+
+  const started = Boolean(route.startedAt);
+  const stops = route.stops.map((stop, i) => ({ stop, number: i + 1 }));
+  const left = stops.filter((s) => !s.stop.done);
+  const delivered = stops.filter((s) => s.stop.done);
+
+  return (
+    <Shell
+      {...shell}
+      title={route.name}
+      subtitle={route.routeDate ? routeDay(route.routeDate) : null}
+      progress={started && stops.length ? delivered.length / stops.length : undefined}
+    >
+      {routes.length > 1 && (
+        <Segmented
+          label="Escolher a rota"
+          value={route.id}
+          options={routes.map((r) => ({ id: r.id, name: r.name }))}
+          onChange={(id) => {
+            setPicked(id);
+            setTab("faltam");
+          }}
+          className="mb-3 overflow-x-auto [&>button]:min-w-[120px]"
+        />
+      )}
+      {!started ? (
+        <Notice
+          icon={<LockKeyhole className="h-6 w-6" />}
+          title="Entregas bloqueadas"
+          text="Inicie a rota para ver endereços, contatos e valores."
+        >
+          <Button
+            type="button"
+            onClick={() => onStart(route.id)}
+            disabled={startingRouteId === route.id}
+            className="h-12 w-full rounded-full text-[15px] font-extrabold shadow-none"
+          >
+            {startingRouteId === route.id ? (
+              <RefreshCw className="mr-2 h-4 w-4 animate-spin" />
+            ) : (
+              <Play className="mr-2 h-4 w-4" />
+            )}
+            {startingRouteId === route.id ? "Iniciando…" : "Iniciar rota"}
+          </Button>
+        </Notice>
+      ) : (
+        <>
+          <Segmented
+            label="Ver entregas"
+            value={tab}
+            options={[
+              { id: "faltam", name: "Faltam" },
+              { id: "entregues", name: "Entregues" },
+            ]}
+            onChange={setTab}
+            className="mb-3.5 sm:max-w-[380px]"
+          />
+          {tab === "faltam" ? (
+            left.length ? (
+              <div className="grid items-start gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
+                {left.map(({ stop, number }) => (
+                  <RouteStopCard
+                    key={stop.id}
+                    stop={stop}
+                    number={number}
+                    pixPaid={pixPaid.includes(stop.id)}
+                    onPixPaid={() => setPixPaid((ids) => [...ids, stop.id])}
+                    onDone={() => onToggleDone(stop.id, true)}
+                    onUpdatePayment={(method, n) => onUpdatePayment(stop.id, method, n)}
+                  />
+                ))}
               </div>
             ) : (
-              <div className="flex flex-col items-center border-t border-border bg-muted px-6 py-10 text-center sm:py-14">
-                <div className="grid h-14 w-14 place-items-center rounded-lg border border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-500/25 dark:bg-amber-500/10 dark:text-amber-300">
-                  <LockKeyhole className="h-6 w-6" />
-                </div>
-                <h3 className="mt-4 font-display text-base font-bold text-foreground">Entregas bloqueadas</h3>
-                <p className="mt-2 max-w-sm text-sm leading-relaxed text-muted-foreground">
-                  Inicie a rota para liberar os endereços, contatos, valores e ações das entregas.
-                </p>
-              </div>
-            )}
-          </section>
-        );
-      })}
-    </div>
+              <Notice
+                icon={<Check className="h-6 w-6" />}
+                title={stops.length ? "Rota concluída" : "Nenhuma entrega"}
+                text={
+                  stops.length
+                    ? "Todas as entregas foram feitas."
+                    : "Esta rota ainda não tem entregas."
+                }
+              />
+            )
+          ) : delivered.length ? (
+            <ul className="card-float divide-y divide-border px-4 sm:px-6">
+              {delivered.map(({ stop }) => (
+                <li key={stop.id} className="flex items-center gap-3 py-3">
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-emerald-600 text-white">
+                    <Check className="h-5 w-5" />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-[15px] font-extrabold">
+                      {stop.clientName || "Cliente"}
+                    </p>
+                    <p className="text-[13px] text-muted-foreground">Entregue</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onToggleDone(stop.id, false)}
+                    className="h-11 px-2 text-sm font-bold text-primary"
+                  >
+                    Desfazer
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <Notice
+              icon={<Truck className="h-6 w-6" />}
+              title="Nenhuma entrega feita"
+              text="As entregas concluídas aparecem aqui."
+            />
+          )}
+        </>
+      )}
+    </Shell>
   );
 }
 
@@ -504,84 +570,68 @@ function PhoneGate({
   const isValid = rawPhone.length >= 11;
 
   return (
-    <div className="relative grid min-h-screen place-items-center bg-secondary px-6 py-10 font-sans text-foreground">
-      <div className="absolute right-4 top-4 sm:right-6 sm:top-6">
-        <ThemeToggle theme={theme} onToggle={onToggleTheme} />
-      </div>
-      <div className="w-full max-w-4xl">
-        <div className="grid overflow-hidden rounded-2xl border border-border bg-card md:grid-cols-2">
-          <div
-            className="relative flex flex-col justify-center gap-4 bg-primary p-8 text-primary-foreground sm:p-12"
-            style={{
-              backgroundImage:
-                "radial-gradient(color-mix(in oklab, var(--primary-foreground) 22%, transparent) 1.5px, transparent 1.5px)",
-              backgroundSize: "22px 22px",
-            }}
-          >
-            <Truck className="h-12 w-12 sm:h-16 sm:w-16" />
-            <h2 className="font-display text-3xl font-bold leading-tight sm:text-4xl">Área do entregador</h2>
-            <p className="max-w-xs text-sm leading-relaxed text-primary-foreground/85 sm:text-base">
-              Acesse suas rotas, confira entregas e mantenha tudo em dia, de forma rápida e segura.
-            </p>
-          </div>
-          <form onSubmit={submit} className="flex flex-col justify-center p-8 sm:p-12">
-            <div>
-              <h1 className="font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-                Acesso às rotas
-              </h1>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                Informe o telefone cadastrado para acessar suas entregas.
-              </p>
-            </div>
-
-            <div className="mt-8">
-              <div className="space-y-4">
-                <label className="mb-2 block text-sm font-semibold text-foreground">Telefone</label>
-                <div className="relative !mt-0">
-                  <div className="pointer-events-none absolute inset-y-0 left-5 flex items-center">
-                    <Phone className="h-4 w-4 text-muted-foreground" />
-                  </div>
-                  <Input
-                    value={value}
-                    onChange={(e) => setValue(maskPhone(e.target.value))}
-                    inputMode="numeric"
-                    placeholder="(22) 99999-9999"
-                    autoFocus
-                    className="h-14 w-full rounded-xl border-border bg-background pl-14 pr-4 text-left text-base text-foreground placeholder:text-muted-foreground focus-visible:ring-primary/30"
-                  />
-                </div>
-
-                {error && (
-                  <div className="flex items-start gap-2.5 rounded-lg border border-rose-500/20 bg-rose-500/10 p-3 text-xs font-medium text-rose-700 dark:text-rose-300">
-                    <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" />
-                    <span>{error}</span>
-                  </div>
-                )}
-              </div>
-
-              <Button
-                type="submit"
-                disabled={loading || !isValid}
-                className="group mt-8 h-14 w-full rounded-lg font-bold shadow-sm disabled:shadow-none"
-              >
-                <span className="relative z-10 flex items-center justify-center gap-2">
-                  {loading ? "Verificando rotas…" : "Acessar minhas rotas"}
-                  {!loading && <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />}
-                </span>
-              </Button>
-            </div>
-
-            <p className="mt-6 text-center text-[11px] leading-relaxed text-muted-foreground">
-              Problemas com o acesso? Entre em contato com o administrador da Auravit.
-            </p>
-          </form>
-        </div>
-
-        <p className="mt-8 text-center text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">
-          Acesso exclusivo para entregadores autorizados
+    <AccessShell
+      title="Área do entregador"
+      text="Suas entregas do dia em um só lugar."
+      action={
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          onClick={onToggleTheme}
+          aria-label={themeLabel(theme)}
+          title={themeLabel(theme)}
+          className="h-11 w-11 rounded-full text-muted-foreground"
+        >
+          <ThemeIcon theme={theme} />
+        </Button>
+      }
+    >
+      <form onSubmit={submit}>
+        <h1 className="pr-12 font-display text-2xl font-extrabold tracking-tight">
+          Entrar com telefone
+        </h1>
+        <p className="mb-6 mt-1.5 text-sm text-muted-foreground">
+          Use o número cadastrado como entregador.
         </p>
-      </div>
-    </div>
+        <label htmlFor="route-phone" className="mb-2 block text-[13.5px] font-bold">
+          Telefone
+        </label>
+        <div className="relative">
+          <Phone className="pointer-events-none absolute left-5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-muted-foreground" />
+          <Input
+            id="route-phone"
+            value={value}
+            onChange={(e) => setValue(maskPhone(e.target.value))}
+            inputMode="tel"
+            autoComplete="tel"
+            placeholder="(22) 99999-9999"
+            autoFocus
+            className="h-[52px] rounded-full border-border bg-card pl-[52px] pr-5 text-base shadow-none"
+          />
+        </div>
+        {error && (
+          <div
+            role="alert"
+            className="mt-3 flex items-start gap-2.5 rounded-[16px] border border-destructive/25 bg-destructive/10 p-3 text-[13px] font-medium text-destructive"
+          >
+            <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" />
+            <span>{error}</span>
+          </div>
+        )}
+        <Button
+          type="submit"
+          disabled={loading || !isValid}
+          className="mt-5 h-[52px] w-full rounded-full text-[15px] font-extrabold shadow-none"
+        >
+          {loading ? "Verificando rotas…" : "Ver minhas rotas"}
+          {!loading && <ArrowRight className="ml-2 h-[18px] w-[18px]" />}
+        </Button>
+        <p className="mt-4 text-center text-[13px] text-muted-foreground">
+          Número não entrou? Fale com a Auravit.
+        </p>
+      </form>
+    </AccessShell>
   );
 }
 
@@ -604,51 +654,40 @@ function PhoneRoutesView({
   if (isError) {
     return (
       <Shell onLogout={onLogout} theme={theme} onToggleTheme={onToggleTheme}>
-        <div className="rounded-lg border border-border bg-card p-12 text-center shadow-subtle">
-          <ShieldAlert className="mx-auto h-12 w-12 text-rose-500/50" />
-          <h2 className="mt-4 font-display text-xl font-bold">Acesso não autorizado</h2>
-          <p className="mx-auto mt-2 max-w-xs text-sm text-muted-foreground">
-            Este telefone não está cadastrado ou o entregador está inativo.
-          </p>
-          <Button onClick={onLogout} className="mt-8 rounded-lg font-bold">
+        <Notice
+          icon={<ShieldAlert className="h-6 w-6" />}
+          title="Acesso não autorizado"
+          text="Este telefone não está cadastrado ou o entregador está inativo."
+        >
+          <Button
+            onClick={onLogout}
+            className="h-12 w-full rounded-full font-extrabold shadow-none"
+          >
             Informar outro telefone
           </Button>
-        </div>
+        </Notice>
       </Shell>
     );
   }
 
   return (
-    <Shell name={data?.delivererName} onLogout={onLogout} theme={theme} onToggleTheme={onToggleTheme}>
-      {isLoading ? (
-        <div className="flex items-center gap-3 rounded-lg border border-border bg-card p-6 text-sm text-muted-foreground shadow-subtle">
-          <RefreshCw className="h-4 w-4 animate-spin text-primary" /> Sincronizando rotas...
-        </div>
-      ) : (
-        <>
-          {routes.length === 0 && (
-            <RoutesOverview
-              routes={routes}
-              onRefresh={() => void refetch()}
-              refreshing={isFetching}
-              emptyTitle="Nenhuma rota ativa"
-              emptyText="Aguarde o despacho"
-            />
-          )}
-          {routes.length > 0 && (
-            <RouteList
-              routes={routes}
-              onRefresh={() => void refetch()}
-              refreshing={isFetching}
-              onStart={(routeId) => start.mutate({ routeId })}
-              startingRouteId={start.isPending ? start.variables?.routeId : undefined}
-              onToggleDone={(id, done) => stopDone.mutate({ id, done })}
-              onUpdatePayment={(id, method, installments) => updatePayment.mutate({ id, method, installments })}
-            />
-          )}
-        </>
-      )}
-    </Shell>
+    <RoutesScreen
+      routes={routes}
+      loading={isLoading}
+      emptyTitle="Nenhuma rota ativa"
+      emptyText="Quando sua rota for liberada, ela aparece aqui."
+      onRefresh={() => void refetch()}
+      refreshing={isFetching}
+      onLogout={onLogout}
+      theme={theme}
+      onToggleTheme={onToggleTheme}
+      onStart={(routeId) => start.mutate({ routeId })}
+      startingRouteId={start.isPending ? start.variables?.routeId : undefined}
+      onToggleDone={(id, done) => stopDone.mutate({ id, done })}
+      onUpdatePayment={(id, method, installments) =>
+        updatePayment.mutate({ id, method, installments })
+      }
+    />
   );
 }
 
@@ -668,7 +707,10 @@ function TokenRoutesView({
   const { data: allRoutes = [], isLoading, refetch, isFetching } = useRoutes(routeId, token);
   const { start, stopDone, updatePayment } = useRouteMutations({ routeId, token });
 
-  const routes = useMemo(() => allRoutes.filter((r) => r.released && r.id === routeId), [allRoutes, routeId]);
+  const routes = useMemo(
+    () => allRoutes.filter((r) => r.released && r.id === routeId),
+    [allRoutes, routeId],
+  );
 
   const hasExpired = useMemo(() => {
     const r = allRoutes.find((x) => x.id === routeId);
@@ -678,54 +720,36 @@ function TokenRoutesView({
 
   if (hasExpired) {
     return (
-      <div className="relative grid min-h-screen place-items-center bg-secondary p-6 text-center text-foreground">
-        <div className="absolute right-4 top-4 sm:right-6 sm:top-6">
-          <ThemeToggle theme={theme} onToggle={onToggleTheme} />
-        </div>
-        <div className="max-w-sm rounded-lg border border-border bg-card p-10 shadow-card">
-          <ShieldAlert className="mx-auto h-12 w-12 text-rose-500/50" />
-          <h1 className="mt-4 font-display text-xl">Link expirado</h1>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Este link de acesso seguro não é mais válido. Peça um novo link ao administrador.
-          </p>
-          <Button asChild className="mt-6 w-full rounded-lg font-bold">
+      <Shell theme={theme} onToggleTheme={onToggleTheme}>
+        <Notice
+          icon={<ShieldAlert className="h-6 w-6" />}
+          title="Link expirado"
+          text="Este link não vale mais. Peça um novo à Auravit."
+        >
+          <Button asChild className="h-12 w-full rounded-full font-extrabold shadow-none">
             <Link to="/">Voltar ao início</Link>
           </Button>
-        </div>
-      </div>
+        </Notice>
+      </Shell>
     );
   }
 
   return (
-    <Shell theme={theme} onToggleTheme={onToggleTheme}>
-      {isLoading ? (
-        <div className="flex items-center gap-3 rounded-lg border border-border bg-card p-6 text-sm text-muted-foreground shadow-subtle">
-          <RefreshCw className="h-4 w-4 animate-spin text-primary" /> Sincronizando rotas...
-        </div>
-      ) : (
-        <>
-          {routes.length === 0 && (
-            <RoutesOverview
-              routes={routes}
-              onRefresh={() => void refetch()}
-              refreshing={isFetching}
-              emptyTitle="Rota finalizada ou indisponível"
-              emptyText="As entregas foram concluídas ou o acesso foi bloqueado"
-            />
-          )}
-          {routes.length > 0 && (
-            <RouteList
-              routes={routes}
-              onRefresh={() => void refetch()}
-              refreshing={isFetching}
-              onStart={(id) => start.mutate({ routeId: id, token })}
-              startingRouteId={start.isPending ? routeId : undefined}
-              onToggleDone={(id, done) => stopDone.mutate({ id, done })}
-              onUpdatePayment={(id, method, installments) => updatePayment.mutate({ id, method, installments })}
-            />
-          )}
-        </>
-      )}
-    </Shell>
+    <RoutesScreen
+      routes={routes}
+      loading={isLoading}
+      emptyTitle="Rota finalizada ou indisponível"
+      emptyText="As entregas foram concluídas ou o acesso foi bloqueado."
+      onRefresh={() => void refetch()}
+      refreshing={isFetching}
+      theme={theme}
+      onToggleTheme={onToggleTheme}
+      onStart={(id) => start.mutate({ routeId: id, token })}
+      startingRouteId={start.isPending ? routeId : undefined}
+      onToggleDone={(id, done) => stopDone.mutate({ id, done })}
+      onUpdatePayment={(id, method, installments) =>
+        updatePayment.mutate({ id, method, installments })
+      }
+    />
   );
 }

@@ -19,7 +19,8 @@ import {
   Zap,
 } from "lucide-react";
 
-import { LogoMark, LogoName, SecureHeader } from "@/components/brand/Logo";
+import { AccessShell } from "@/components/auth/AccessShell";
+import { LogoMark, LogoName } from "@/components/brand/Logo";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
@@ -61,8 +62,8 @@ function validateSignup(v: {
       : v.password.length < MIN_PASSWORD
         ? `A senha precisa ter pelo menos ${MIN_PASSWORD} caracteres`
         : v.password.length > 200
-        ? "Senha muito longa"
-        : null)
+          ? "Senha muito longa"
+          : null)
   );
 }
 
@@ -197,7 +198,7 @@ export function AuthScreen({
 }: {
   initialMode?: "login" | "signup";
   redirectOnLogin?: boolean;
-  /** Entrada do painel (/admin): cabeçalho simples, sem a busca e o carrinho da loja. */
+  /** Entrada do painel (/admin): tela dividida, só para entrar (sem "Criar conta"). */
   admin?: boolean;
 }) {
   const navigate = useNavigate();
@@ -293,228 +294,241 @@ export function AuthScreen({
   const emailOk = checkEmail(email.trim()) === null;
   const strength = passwordStrength(password);
 
+  const form = (
+    <>
+      {!admin && (
+        <div
+          role="tablist"
+          aria-label="Entrar ou criar conta"
+          className="relative grid w-[248px] max-w-full grid-cols-2 border-b border-border"
+        >
+          {(["login", "signup"] as const).map((m) => (
+            <button
+              key={m}
+              type="button"
+              role="tab"
+              aria-selected={mode === m}
+              disabled={busy}
+              onClick={() => switchMode(m)}
+              className={`h-11 text-[15px] transition-colors duration-200 ${
+                mode === m
+                  ? "font-extrabold text-foreground"
+                  : "font-semibold text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              {m === "login" ? "Entrar" : "Criar conta"}
+            </button>
+          ))}
+          <span
+            aria-hidden
+            className={`absolute -bottom-px left-0 h-[3px] w-1/2 rounded-full bg-primary transition-transform duration-300 ease-out ${isSignup ? "translate-x-full" : ""}`}
+          />
+        </div>
+      )}
+
+      <div key={mode}>
+        <h1
+          className={`acct-in font-extrabold leading-tight tracking-tight text-foreground ${admin ? "text-2xl" : "mt-7 text-[28px] sm:text-[32px]"}`}
+          style={stagger(0)}
+        >
+          {admin ? "Entrar" : isSignup ? "Crie sua conta" : "Que bom te ver!"}
+        </h1>
+        <p
+          className="acct-in mb-6 mt-2 text-sm leading-normal text-muted-foreground"
+          style={stagger(1)}
+        >
+          {admin
+            ? "Use seu e-mail e sua senha."
+            : isSignup
+              ? "Leva menos de um minuto."
+              : "Acesse sua conta para continuar."}
+        </p>
+
+        <form onSubmit={submit} className="space-y-3.5">
+          {isSignup && (
+            <>
+              <div className="acct-in" style={stagger(2)}>
+                <Label htmlFor="name" className={fieldLabel}>
+                  Nome
+                </Label>
+                <div className="group relative">
+                  <UserRound aria-hidden className={fieldIcon} />
+                  <Input
+                    id="name"
+                    value={name}
+                    disabled={busy}
+                    onChange={(e) => setName(e.target.value)}
+                    required
+                    className={fieldCls}
+                    placeholder="Seu nome completo"
+                    autoComplete="name"
+                  />
+                  {okMark(nameOk)}
+                </div>
+              </div>
+              <div className="acct-in" style={stagger(3)}>
+                <Label htmlFor="phone" className={fieldLabel}>
+                  WhatsApp
+                </Label>
+                <div className="group relative">
+                  <Phone aria-hidden className={fieldIcon} />
+                  <Input
+                    id="phone"
+                    value={phone}
+                    inputMode="tel"
+                    required
+                    disabled={busy}
+                    onChange={(e) => setPhone(maskPhone(e.target.value))}
+                    placeholder="(11) 99999-9999"
+                    className={fieldCls}
+                    autoComplete="tel"
+                  />
+                  {okMark(phoneOk)}
+                </div>
+              </div>
+            </>
+          )}
+
+          <div className="acct-in" style={stagger(isSignup ? 4 : 2)}>
+            <Label htmlFor="email" className={fieldLabel}>
+              E-mail
+            </Label>
+            <div className="group relative">
+              <Mail aria-hidden className={fieldIcon} />
+              <Input
+                id="email"
+                type="email"
+                autoFocus={isWide && !isSignup}
+                value={email}
+                required
+                disabled={busy}
+                placeholder="seu@email.com"
+                onChange={(e) => setEmail(e.target.value)}
+                className={fieldCls}
+                autoComplete="email"
+              />
+              {okMark(emailOk)}
+            </div>
+          </div>
+
+          <div className="acct-in" style={stagger(isSignup ? 5 : 3)}>
+            <Label htmlFor="password" className={fieldLabel}>
+              Senha
+            </Label>
+            <div className="group relative">
+              <Lock aria-hidden className={fieldIcon} />
+              <Input
+                id="password"
+                type={showPassword ? "text" : "password"}
+                value={password}
+                required
+                minLength={1}
+                disabled={busy}
+                placeholder="••••••••"
+                onChange={(e) => setPassword(e.target.value)}
+                className={fieldCls}
+                autoComplete={isSignup ? "new-password" : "current-password"}
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((v) => !v)}
+                aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
+                className="absolute right-1.5 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground transition hover:bg-secondary hover:text-foreground"
+              >
+                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
+            </div>
+            {isSignup && (
+              <div className="mt-2.5 flex items-center gap-3">
+                <div aria-hidden className="grid flex-1 grid-cols-3 gap-1.5">
+                  {[1, 2, 3].map((n) => (
+                    <span key={n} className="h-1.5 overflow-hidden rounded-full bg-secondary">
+                      <span
+                        className={`block h-full origin-left rounded-full transition-transform duration-300 ease-out ${
+                          strength >= n ? "scale-x-100" : "scale-x-0"
+                        } ${strength === 1 ? "bg-destructive" : strength === 2 ? "bg-primary" : "bg-success"}`}
+                      />
+                    </span>
+                  ))}
+                </div>
+                <p
+                  aria-live="polite"
+                  className="w-[150px] shrink-0 text-right text-xs font-semibold text-muted-foreground"
+                >
+                  {STRENGTH_LABEL[strength] || "Use letras e números"}
+                </p>
+              </div>
+            )}
+          </div>
+
+          {error && (
+            <div
+              role="alert"
+              className="acct-shake flex items-start gap-2.5 rounded-[16px] border border-destructive/25 bg-destructive/10 p-3 text-[13px] font-medium text-destructive"
+            >
+              <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" />
+              <span>{error}</span>
+            </div>
+          )}
+
+          <div className="acct-in pt-1.5" style={stagger(isSignup ? 6 : 4)}>
+            <button
+              type="submit"
+              disabled={busy}
+              className={`auth-btn group inline-flex h-[52px] w-full items-center justify-center gap-2 rounded-full bg-primary text-[15px] font-extrabold text-primary-foreground shadow-[var(--shadow-soft)] hover:-translate-y-0.5 hover:shadow-[var(--shadow-float)] disabled:cursor-not-allowed disabled:opacity-60 ${busy ? "" : "auth-btn-shine"}`}
+            >
+              {busy ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" /> Aguarde…
+                </>
+              ) : (
+                <>
+                  {isSignup ? "Criar conta" : admin ? "Entrar no painel" : "Entrar"}
+                  <ArrowRight className="h-[18px] w-[18px] transition-transform duration-200 group-hover:translate-x-1" />
+                </>
+              )}
+            </button>
+          </div>
+        </form>
+
+        {!admin && (
+          <p
+            className="acct-in mt-5 text-center text-sm text-muted-foreground"
+            style={stagger(isSignup ? 7 : 5)}
+          >
+            {isSignup ? "Já tem conta?" : "Ainda não tem conta?"}{" "}
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => switchMode(isSignup ? "login" : "signup")}
+              className="font-extrabold text-primary underline-offset-4 hover:underline"
+            >
+              {isSignup ? "Entrar" : "Criar conta"}
+            </button>
+          </p>
+        )}
+      </div>
+
+      <p className="mt-[18px] flex items-center justify-center gap-1.5 text-center text-xs font-semibold text-muted-foreground">
+        <Lock className="h-3.5 w-3.5 text-primary" />{" "}
+        {admin ? "Só para a equipe Auravit." : "Seus dados são tratados conforme a LGPD."}
+      </p>
+    </>
+  );
+
+  if (admin)
+    return (
+      <AccessShell title="Painel Auravit" text="Pedidos, produtos e entregas em um só lugar.">
+        {form}
+      </AccessShell>
+    );
+
   return (
     <div className="flex min-h-dvh flex-col bg-background font-sans">
-      {admin && <SecureHeader label="Área restrita" />}
       <main className="mx-auto flex w-full max-w-[1200px] flex-1 items-start px-4 py-4 sm:px-6 sm:py-8 lg:items-center lg:py-10">
-        <div
-          className={`grid w-full gap-6 lg:gap-14 ${admin ? "mx-auto max-w-[440px]" : "lg:grid-cols-[1.15fr_minmax(0,0.85fr)] lg:items-stretch"}`}
-        >
-          {!admin && <AccountShowcase />}
-          <div className="flex min-w-0 flex-col justify-center lg:py-6">
-            <div
-              role="tablist"
-              aria-label="Entrar ou criar conta"
-              className="relative grid w-[248px] max-w-full grid-cols-2 border-b border-border"
-            >
-              {(["login", "signup"] as const).map((m) => (
-                <button
-                  key={m}
-                  type="button"
-                  role="tab"
-                  aria-selected={mode === m}
-                  disabled={busy}
-                  onClick={() => switchMode(m)}
-                  className={`h-11 text-[15px] transition-colors duration-200 ${
-                    mode === m
-                      ? "font-extrabold text-foreground"
-                      : "font-semibold text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  {m === "login" ? "Entrar" : "Criar conta"}
-                </button>
-              ))}
-              <span
-                aria-hidden
-                className={`absolute -bottom-px left-0 h-[3px] w-1/2 rounded-full bg-primary transition-transform duration-300 ease-out ${isSignup ? "translate-x-full" : ""}`}
-              />
-            </div>
-
-            <div key={mode}>
-              <h1
-                className="acct-in mt-7 text-[28px] font-extrabold leading-tight tracking-tight text-foreground sm:text-[32px]"
-                style={stagger(0)}
-              >
-                {isSignup ? "Crie sua conta" : "Que bom te ver!"}
-              </h1>
-              <p
-                className="acct-in mb-6 mt-2 text-sm leading-normal text-muted-foreground"
-                style={stagger(1)}
-              >
-                {admin
-                  ? "Entre com a sua conta para acessar o painel."
-                  : isSignup
-                    ? "Leva menos de um minuto."
-                    : "Acesse sua conta para continuar."}
-              </p>
-
-              <form onSubmit={submit} className="space-y-3.5">
-                {isSignup && (
-                  <>
-                    <div className="acct-in" style={stagger(2)}>
-                      <Label htmlFor="name" className={fieldLabel}>
-                        Nome
-                      </Label>
-                      <div className="group relative">
-                        <UserRound aria-hidden className={fieldIcon} />
-                        <Input
-                          id="name"
-                          value={name}
-                          disabled={busy}
-                          onChange={(e) => setName(e.target.value)}
-                          required
-                          className={fieldCls}
-                          placeholder="Seu nome completo"
-                          autoComplete="name"
-                        />
-                        {okMark(nameOk)}
-                      </div>
-                    </div>
-                    <div className="acct-in" style={stagger(3)}>
-                      <Label htmlFor="phone" className={fieldLabel}>
-                        WhatsApp
-                      </Label>
-                      <div className="group relative">
-                        <Phone aria-hidden className={fieldIcon} />
-                        <Input
-                          id="phone"
-                          value={phone}
-                          inputMode="tel"
-                          required
-                          disabled={busy}
-                          onChange={(e) => setPhone(maskPhone(e.target.value))}
-                          placeholder="(11) 99999-9999"
-                          className={fieldCls}
-                          autoComplete="tel"
-                        />
-                        {okMark(phoneOk)}
-                      </div>
-                    </div>
-                  </>
-                )}
-
-                <div className="acct-in" style={stagger(isSignup ? 4 : 2)}>
-                  <Label htmlFor="email" className={fieldLabel}>
-                    E-mail
-                  </Label>
-                  <div className="group relative">
-                    <Mail aria-hidden className={fieldIcon} />
-                    <Input
-                      id="email"
-                      type="email"
-                      autoFocus={isWide && !isSignup}
-                      value={email}
-                      required
-                      disabled={busy}
-                      placeholder="seu@email.com"
-                      onChange={(e) => setEmail(e.target.value)}
-                      className={fieldCls}
-                      autoComplete="email"
-                    />
-                    {okMark(emailOk)}
-                  </div>
-                </div>
-
-                <div className="acct-in" style={stagger(isSignup ? 5 : 3)}>
-                  <Label htmlFor="password" className={fieldLabel}>
-                    Senha
-                  </Label>
-                  <div className="group relative">
-                    <Lock aria-hidden className={fieldIcon} />
-                    <Input
-                      id="password"
-                      type={showPassword ? "text" : "password"}
-                      value={password}
-                      required
-                      minLength={1}
-                      disabled={busy}
-                      placeholder="••••••••"
-                      onChange={(e) => setPassword(e.target.value)}
-                      className={fieldCls}
-                      autoComplete={isSignup ? "new-password" : "current-password"}
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword((v) => !v)}
-                      aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
-                      className="absolute right-1.5 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground transition hover:bg-secondary hover:text-foreground"
-                    >
-                      {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                    </button>
-                  </div>
-                  {isSignup && (
-                    <div className="mt-2.5 flex items-center gap-3">
-                      <div aria-hidden className="grid flex-1 grid-cols-3 gap-1.5">
-                        {[1, 2, 3].map((n) => (
-                          <span key={n} className="h-1.5 overflow-hidden rounded-full bg-secondary">
-                            <span
-                              className={`block h-full origin-left rounded-full transition-transform duration-300 ease-out ${
-                                strength >= n ? "scale-x-100" : "scale-x-0"
-                              } ${strength === 1 ? "bg-destructive" : strength === 2 ? "bg-primary" : "bg-success"}`}
-                            />
-                          </span>
-                        ))}
-                      </div>
-                      <p
-                        aria-live="polite"
-                        className="w-[150px] shrink-0 text-right text-xs font-semibold text-muted-foreground"
-                      >
-                        {STRENGTH_LABEL[strength] || "Use letras e números"}
-                      </p>
-                    </div>
-                  )}
-                </div>
-
-                {error && (
-                  <div
-                    role="alert"
-                    className="acct-shake flex items-start gap-2.5 rounded-[16px] border border-destructive/25 bg-destructive/10 p-3 text-[13px] font-medium text-destructive"
-                  >
-                    <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" />
-                    <span>{error}</span>
-                  </div>
-                )}
-
-                <div className="acct-in pt-1.5" style={stagger(isSignup ? 6 : 4)}>
-                  <button
-                    type="submit"
-                    disabled={busy}
-                    className={`auth-btn group inline-flex h-[52px] w-full items-center justify-center gap-2 rounded-full bg-primary text-[15px] font-extrabold text-primary-foreground shadow-[var(--shadow-soft)] hover:-translate-y-0.5 hover:shadow-[var(--shadow-float)] disabled:cursor-not-allowed disabled:opacity-60 ${busy ? "" : "auth-btn-shine"}`}
-                  >
-                    {busy ? (
-                      <>
-                        <Loader2 className="h-4 w-4 animate-spin" /> Aguarde…
-                      </>
-                    ) : (
-                      <>
-                        {isSignup ? "Criar conta" : "Entrar"}
-                        <ArrowRight className="h-[18px] w-[18px] transition-transform duration-200 group-hover:translate-x-1" />
-                      </>
-                    )}
-                  </button>
-                </div>
-              </form>
-
-              <p
-                className="acct-in mt-5 text-center text-sm text-muted-foreground"
-                style={stagger(isSignup ? 7 : 5)}
-              >
-                {isSignup ? "Já tem conta?" : "Ainda não tem conta?"}{" "}
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() => switchMode(isSignup ? "login" : "signup")}
-                  className="font-extrabold text-primary underline-offset-4 hover:underline"
-                >
-                  {isSignup ? "Entrar" : "Criar conta"}
-                </button>
-              </p>
-            </div>
-
-            <p className="mt-[18px] flex items-center justify-center gap-1.5 text-center text-xs font-semibold text-muted-foreground">
-              <Lock className="h-3.5 w-3.5 text-primary" /> Seus dados são tratados conforme a LGPD.
-            </p>
-          </div>
+        <div className="grid w-full gap-6 lg:gap-14 lg:grid-cols-[1.15fr_minmax(0,0.85fr)] lg:items-stretch">
+          <AccountShowcase />
+          <div className="flex min-w-0 flex-col justify-center lg:py-6">{form}</div>
         </div>
       </main>
     </div>
