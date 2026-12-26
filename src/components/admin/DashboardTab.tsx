@@ -14,7 +14,8 @@ import {
 } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { brl, shortPersonName } from "@/utils/format";
-import { computeOrderProfit, hasAmpouleVariant, isOrderCompleted, orderStatusLabel, type Order, type Product } from "@/types";
+import { computeOrderProfit, isOrderCompleted, orderStatusLabel, type Order, type Product } from "@/types";
+import { rankProducts, type RankRow } from "@/utils/rank-products";
 import { followUpStatus } from "@/utils/followup";
 import { useProducts, useOrders } from "@/hooks/useDb";
 import { cn } from "@/lib/utils";
@@ -389,35 +390,6 @@ export function StatusBadge({ status, className }: { status: string; className?:
       {Icon && <Icon className="h-3 w-3" />} {orderStatusLabel(status)}
     </span>
   );
-}
-
-type RankRow = { key: string; name: string; image?: string; qty: number; boxes: number; ampoules: number };
-
-/** Unidades vendidas por produto nos pedidos do mês (sem os cancelados). */
-function rankProducts(orders: Order[], products: Product[]): RankRow[] {
-  const byId = new Map(products.map((p) => [p.id, p]));
-  const rows = new Map<string, RankRow>();
-  for (const o of orders) {
-    for (const it of o.items) {
-      const qty = Number(it.quantity) || 0;
-      if (qty <= 0) continue;
-      const p = it.productId ? byId.get(it.productId) : undefined;
-      const key = it.productId || it.name;
-      const row = rows.get(key) ?? {
-        key,
-        image: p?.image || it.productImage || undefined,
-        name: p?.name ?? it.name.replace(/\s*·\s*(Caixa|Ampola)$/i, ""),
-        qty: 0,
-        boxes: 0,
-        ampoules: 0,
-      };
-      row.qty += qty;
-      if (it.variant === "unit" && p && hasAmpouleVariant(p)) row.ampoules += qty;
-      else row.boxes += qty;
-      rows.set(key, row);
-    }
-  }
-  return [...rows.values()].sort((a, b) => b.qty - a.qty || a.name.localeCompare(b.name));
 }
 
 const RANK_COLORS = ["text-[#f2c14e]", "text-[#c3ccd6]", "text-[#d08a52]"];
