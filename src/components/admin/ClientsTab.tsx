@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Pencil, Plus, Search, Trash2, User, MoreHorizontal, MessageCircle, Contact, ShoppingCart } from "lucide-react";
+import { KeyRound, Pencil, Plus, Search, Trash2, User, MoreHorizontal, MessageCircle, Contact, ShoppingCart } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 import { toast } from "sonner";
@@ -23,6 +23,7 @@ import { brl, digitsOnly, maskPhone, waLink } from "@/utils/format";
 import type { Client } from "@/types";
 import { ClientHistoryDialog } from "./ClientHistoryDialog";
 import { ClientEditDialog } from "./ClientEditDialog";
+import { ResetCodeDialog } from "./ResetCodeDialog";
 import { useClients, useClientMutations, useDuplicateIgnores, useOrders } from "@/hooks/useDb";
 import { DuplicateClientsDialog, findDuplicateGroups } from "./DuplicateClientsDialog";
 import { AlertTriangle } from "lucide-react";
@@ -83,6 +84,7 @@ export function ClientsTab() {
   const [editing, setEditing] = useState<Client | null>(null);
   const [toDelete, setToDelete] = useState<Client | null>(null);
   const [historyOf, setHistoryOf] = useState<Client | null>(null);
+  const [resetOf, setResetOf] = useState<Client | null>(null);
   const [form, setForm] = useState({
     name: "",
     whatsapp: "",
@@ -340,6 +342,11 @@ export function ClientsTab() {
                       <DropdownMenuItem onClick={() => openEdit(c)} className="gap-2.5 py-2 font-semibold">
                         <Pencil className="h-4 w-4" /> Editar cliente
                       </DropdownMenuItem>
+                      {c.userId && (
+                        <DropdownMenuItem onClick={() => setResetOf(c)} className="gap-2.5 py-2 font-semibold">
+                          <KeyRound className="h-4 w-4" /> Gerar código de acesso
+                        </DropdownMenuItem>
+                      )}
                       <DropdownMenuItem
                         disabled={!c.googleContactId}
                         onClick={() =>
@@ -379,7 +386,12 @@ export function ClientsTab() {
           setHistoryOf(null);
           openEdit(c);
         }}
+        onResetCode={(c) => {
+          setHistoryOf(null);
+          setResetOf(c);
+        }}
       />
+      <ResetCodeDialog client={resetOf} onClose={() => setResetOf(null)} />
 
       <AlertDialog open={!!toDelete} onOpenChange={(o) => !o && setToDelete(null)}>
         <AlertDialogContent>

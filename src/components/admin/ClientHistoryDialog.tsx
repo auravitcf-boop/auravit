@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { CalendarDays, ChevronDown, Copy, FileText, Mail, MapPin, MessageCircle, Pencil, Plus } from "lucide-react";
+import { CalendarDays, ChevronDown, Copy, FileText, KeyRound, Mail, MapPin, MessageCircle, Pencil, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
@@ -46,12 +46,15 @@ export function ClientHistoryDialog({
   client,
   onClose,
   onEdit,
+  onResetCode,
   onNewOrder,
   onOpenOrder,
 }: {
   client: Client | null;
   onClose: () => void;
   onEdit?: (c: Client) => void;
+  /** "Código de acesso": só para clientes com conta na loja. */
+  onResetCode?: (c: Client) => void;
   /** Botão "Novo pedido" (aparece só quando a tela sabe abrir o formulário). */
   onNewOrder?: (c: Client) => void;
   /** "Abrir pedido": sem isso, vai para a página do pedido. */
@@ -210,6 +213,15 @@ export function ClientHistoryDialog({
             <Button onClick={() => newOrder(client)} className="h-9 gap-2 rounded-full px-4">
               <Plus className="h-4 w-4" /> Novo pedido
             </Button>
+            {onResetCode && client.userId && (
+              <Button
+                variant="secondary"
+                onClick={() => onResetCode(client)}
+                className="h-9 gap-2 rounded-full px-4"
+              >
+                <KeyRound className="h-4 w-4" /> Código de acesso
+              </Button>
+            )}
             {onEdit && (
               <button
                 type="button"

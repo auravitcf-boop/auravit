@@ -8,9 +8,12 @@ import {
   Eye,
   EyeOff,
   Heart,
+  IdCard,
+  KeyRound,
   Loader2,
   Lock,
   Mail,
+  MessageCircle,
   Package,
   Phone,
   ShieldAlert,
@@ -24,9 +27,18 @@ import { LogoMark, LogoName } from "@/components/brand/Logo";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
+import { useServerFn } from "@tanstack/react-start";
+import { STORE_WHATSAPP } from "@/config/store";
 import { useAuth } from "@/hooks/useAuth";
-import { digitsOnly, maskPhone } from "@/utils/format";
+import { resetPasswordWithCode } from "@/lib/password-reset.functions";
+import { digitsOnly, maskPhone, waLink } from "@/utils/format";
+import { normalizeResetCode, RESET_CODE_LENGTH } from "@/utils/password-reset";
 import { friendlyError, MIN_PASSWORD } from "@/utils/validation";
+
+type Mode = "login" | "signup" | "recover";
+const HELP_WHATSAPP =
+  waLink(STORE_WHATSAPP, "Olá! Esqueci a senha da minha conta e preciso de um código de acesso.") ??
+  `https://wa.me/${STORE_WHATSAPP}`;
 
 // Validação sem a biblioteca zod (assim ela não entra no carregamento inicial do site).
 // Mesmas regras e mensagens de antes; devolve a primeira mensagem de erro ou null.
@@ -65,6 +77,17 @@ function validateSignup(v: {
           ? "Senha muito longa"
           : null)
   );
+}
+
+function validateRecover(v: { email: string; code: string; identity: string; password: string }): string | null {
+  const emailError = checkEmail(v.email);
+  if (emailError) return emailError;
+  if (normalizeResetCode(v.code).length !== RESET_CODE_LENGTH)
+    return `O código tem ${RESET_CODE_LENGTH} caracteres`;
+  if (digitsOnly(v.identity).length < 10) return "Informe o CPF ou o WhatsApp do cadastro";
+  if (v.password.length < MIN_PASSWORD) return `A senha precisa ter pelo menos ${MIN_PASSWORD} caracteres`;
+  if (v.password.length > 72) return "Senha muito longa";
+  return null;
 }
 
 const BENEFITS = [
@@ -203,7 +226,11 @@ export function AuthScreen({
 }) {
   const navigate = useNavigate();
   const { session, loading } = useAuth();
-  const [mode, setMode] = useState<"login" | "signup">(initialMode ?? "login");
+  const [mode, setMode] = useState<Mode>(initialMode ?? "login");
+  const [code, setCode] = useState("");
+  const [identity, setIdentity] = useState("");
+  const [notice, setNotice] = useState<string | null>(null);
+  const resetPassword = useServerFn(resetPasswordWithCode);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -233,9 +260,15 @@ export function AuthScreen({
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    setNotice(null);
 
-    const clean = { name: name.trim(), phone, email: email.trim(), password };
-    const invalid = mode === "login" ? validateLogin(clean) : validateSignup(clean);
+    const clean = { name: name.trim(), phone, email: email.trim(), password, code, identity };
+    const invalid =
+      mode === "login"
+        ? validateLogin(clean)
+        : mode === "signup"
+          ? validateSignup(clean)
+          : validateRecover(clean);
 
     if (invalid) {
       setError(invalid);
@@ -250,6 +283,26 @@ export function AuthScreen({
           password: clean.password,
         });
         if (err) throw err;
+      } else if (mode === "recover") {
+        const res = await resetPassword({
+          data: { email: clean.email, code: clean.code, identity: clean.identity, password: clean.password },
+        });
+        if (!res.ok) {
+          setError(res.error);
+          return;
+        }
+        setCode("");
+        setIdentity("");
+        const { error: err } = await supabase.auth.signInWithPassword({
+          email: clean.email,
+          password: clean.password,
+        });
+        if (err) {
+          // A senha já foi trocada; só a entrada automática falhou.
+          setPassword("");
+          setMode("login");
+          setNotice("Senha alterada! Entre com a nova senha.");
+        }
       } else {
         const { error: err } = await supabase.auth.signUp({
           email: clean.email,
@@ -269,9 +322,12 @@ export function AuthScreen({
   };
 
   const isSignup = mode === "signup";
-  const switchMode = (next: "login" | "signup") => {
+  const isRecover = mode === "recover";
+  const switchMode = (next: Mode) => {
     if (busy) return;
     setError(null);
+    setNotice(null);
+    if (next === "recover" || isRecover) setPassword("");
     setMode(next);
   };
 
@@ -296,7 +352,18 @@ export function AuthScreen({
 
   const form = (
     <>
-      {!admin && (
+      {!admin && isRecover && (
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => switchMode("login")}
+          className="group inline-flex h-11 items-center gap-1.5 text-[15px] font-bold text-muted-foreground transition-colors hover:text-foreground"
+        >
+          <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-0.5" />
+          Voltar para entrar
+        </button>
+      )}
+      {!admin && !isRecover && (
         <div
           role="tablist"
           aria-label="Entrar ou criar conta"
@@ -331,7 +398,7 @@ export function AuthScreen({
           className={`acct-in font-extrabold leading-tight tracking-tight text-foreground ${admin ? "text-2xl" : "mt-7 text-[28px] sm:text-[32px]"}`}
           style={stagger(0)}
         >
-          {admin ? "Entrar" : isSignup ? "Crie sua conta" : "Que bom te ver!"}
+          {admin ? "Entrar" : isRecover ? "Crie uma nova senha" : isSignup ? "Crie sua conta" : "Que bom te ver!"}
         </h1>
         <p
           className="acct-in mb-6 mt-2 text-sm leading-normal text-muted-foreground"
@@ -339,10 +406,40 @@ export function AuthScreen({
         >
           {admin
             ? "Use seu e-mail e sua senha."
-            : isSignup
-              ? "Leva menos de um minuto."
-              : "Acesse sua conta para continuar."}
+            : isRecover
+              ? "Peça seu código de acesso à Auravit pelo WhatsApp e informe os dados abaixo."
+              : isSignup
+                ? "Leva menos de um minuto."
+                : "Acesse sua conta para continuar."}
         </p>
+
+        {isRecover && (
+          <a
+            href={HELP_WHATSAPP}
+            target="_blank"
+            rel="noreferrer"
+            className="acct-in mb-5 flex items-center gap-3 rounded-2xl bg-primary-soft p-3.5 text-sm text-foreground transition hover:brightness-95"
+            style={stagger(2)}
+          >
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-card text-primary">
+              <MessageCircle className="h-5 w-5" />
+            </span>
+            <span className="min-w-0">
+              <span className="block font-extrabold">Ainda não tem o código?</span>
+              <span className="block text-[13px] text-muted-foreground">Pedir pelo WhatsApp da Auravit</span>
+            </span>
+            <ArrowRight className="ml-auto h-[18px] w-[18px] shrink-0 text-primary" />
+          </a>
+        )}
+        {notice && (
+          <p
+            role="status"
+            className="mb-5 flex items-start gap-2.5 rounded-[16px] border border-success/25 bg-success/10 p-3 text-[13px] font-semibold text-success"
+          >
+            <Check className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={3} />
+            {notice}
+          </p>
+        )}
 
         <form onSubmit={submit} className="space-y-3.5">
           {isSignup && (
@@ -411,10 +508,73 @@ export function AuthScreen({
             </div>
           </div>
 
-          <div className="acct-in" style={stagger(isSignup ? 5 : 3)}>
-            <Label htmlFor="password" className={fieldLabel}>
-              Senha
-            </Label>
+          {isRecover && (
+            <>
+              <div className="acct-in" style={stagger(3)}>
+                <Label htmlFor="reset-code" className={fieldLabel}>
+                  Código de acesso
+                </Label>
+                <div className="group relative">
+                  <KeyRound aria-hidden className={fieldIcon} />
+                  <Input
+                    id="reset-code"
+                    value={code}
+                    required
+                    disabled={busy}
+                    maxLength={RESET_CODE_LENGTH + 2}
+                    onChange={(e) => setCode(e.target.value.toUpperCase())}
+                    placeholder="Ex.: K7M2QX"
+                    className={`${fieldCls} font-bold uppercase tracking-[0.2em] placeholder:font-normal placeholder:tracking-normal`}
+                    autoComplete="one-time-code"
+                    autoCapitalize="characters"
+                    spellCheck={false}
+                  />
+                  {okMark(normalizeResetCode(code).length === RESET_CODE_LENGTH)}
+                </div>
+              </div>
+              <div className="acct-in" style={stagger(4)}>
+                <Label htmlFor="reset-identity" className={fieldLabel}>
+                  CPF ou WhatsApp do cadastro
+                </Label>
+                <div className="group relative">
+                  <IdCard aria-hidden className={fieldIcon} />
+                  <Input
+                    id="reset-identity"
+                    value={identity}
+                    required
+                    disabled={busy}
+                    inputMode="numeric"
+                    maxLength={20}
+                    onChange={(e) => setIdentity(e.target.value.replace(/[^\d().\-\s+]/g, ""))}
+                    placeholder="Somente números"
+                    className={fieldCls}
+                    autoComplete="off"
+                  />
+                  {okMark(digitsOnly(identity).length >= 10)}
+                </div>
+                <p className="mt-1.5 text-xs text-muted-foreground">
+                  Use o CPF. Se o seu cadastro não tem CPF, use o WhatsApp com DDD.
+                </p>
+              </div>
+            </>
+          )}
+
+          <div className="acct-in" style={stagger(isSignup || isRecover ? 5 : 3)}>
+            <div className="flex items-baseline justify-between gap-3">
+              <Label htmlFor="password" className={fieldLabel}>
+                {isRecover ? "Nova senha" : "Senha"}
+              </Label>
+              {mode === "login" && !admin && (
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => switchMode("recover")}
+                  className="mb-2 text-[13px] font-bold text-primary underline-offset-4 hover:underline"
+                >
+                  Esqueci minha senha
+                </button>
+              )}
+            </div>
             <div className="group relative">
               <Lock aria-hidden className={fieldIcon} />
               <Input
@@ -427,7 +587,7 @@ export function AuthScreen({
                 placeholder="••••••••"
                 onChange={(e) => setPassword(e.target.value)}
                 className={fieldCls}
-                autoComplete={isSignup ? "new-password" : "current-password"}
+                autoComplete={isSignup || isRecover ? "new-password" : "current-password"}
               />
               <button
                 type="button"
@@ -438,7 +598,7 @@ export function AuthScreen({
                 {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
             </div>
-            {isSignup && (
+            {(isSignup || isRecover) && (
               <div className="mt-2.5 flex items-center gap-3">
                 <div aria-hidden className="grid flex-1 grid-cols-3 gap-1.5">
                   {[1, 2, 3].map((n) => (
@@ -471,7 +631,7 @@ export function AuthScreen({
             </div>
           )}
 
-          <div className="acct-in pt-1.5" style={stagger(isSignup ? 6 : 4)}>
+          <div className="acct-in pt-1.5" style={stagger(isSignup || isRecover ? 6 : 4)}>
             <button
               type="submit"
               disabled={busy}
@@ -483,7 +643,7 @@ export function AuthScreen({
                 </>
               ) : (
                 <>
-                  {isSignup ? "Criar conta" : admin ? "Entrar no painel" : "Entrar"}
+                  {isRecover ? "Trocar senha" : isSignup ? "Criar conta" : admin ? "Entrar no painel" : "Entrar"}
                   <ArrowRight className="h-[18px] w-[18px] transition-transform duration-200 group-hover:translate-x-1" />
                 </>
               )}
@@ -491,7 +651,7 @@ export function AuthScreen({
           </div>
         </form>
 
-        {!admin && (
+        {!admin && !isRecover && (
           <p
             className="acct-in mt-5 text-center text-sm text-muted-foreground"
             style={stagger(isSignup ? 7 : 5)}
