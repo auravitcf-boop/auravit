@@ -1,54 +1,51 @@
-# Recuperar a senha sem e-mail, sem custo e sem envio automático
+# Recuperar a senha sem e-mail: o admin libera, o cliente troca
 
 ## O que existe hoje
 - A entrada é por e-mail e senha; não há "Esqueci minha senha" nem tela de nova senha.
-- O WhatsApp informado no cadastro não é verificado, por isso não pode liberar a troca de senha sozinho.
+- O WhatsApp informado no cadastro não é verificado.
 - Cada cliente do painel já fica ligado à sua conta, o que permite ao admin agir sobre a conta certa.
 
 ## Como vai funcionar
 
-### 1. A própria pessoa resolve: chave de recuperação
-- Ao criar a conta, a pessoa recebe uma chave única (ex.: `AV-7K2P-9QXM`) com botões "Copiar" e "Já guardei".
-- Quem já tem conta vê em Minha conta o cartão "Chave de recuperação", com "Gerar chave" e "Gerar nova chave" (a anterior deixa de valer).
-- A chave aparece uma única vez; depois só é possível gerar outra.
-- Na tela de entrada, o link "Esqueci minha senha" abre: e-mail, chave ou código, nova senha.
-- Após trocar, a pessoa já entra e recebe uma chave nova, pois a usada é descartada.
-
-### 2. O admin resolve: código de uso único
-- No detalhe do cliente (painel), botão "Gerar código de acesso", visível só para clientes com conta.
+### No painel (admin)
+- No detalhe do cliente, botão "Gerar código de acesso", visível só para clientes com conta.
 - O painel mostra um código de 6 caracteres, válido por 30 minutos e para uma única troca.
-- Botões "Copiar" e "Abrir WhatsApp" com a mensagem pronta; quem envia é você, nada sai sozinho.
-- O cliente usa o código na mesma tela "Esqueci minha senha".
-- O código só deve ser entregue depois de você confirmar quem é a pessoa (ex.: pelo WhatsApp que já conversa com ela).
+- Botões "Copiar" e "Abrir WhatsApp" com a mensagem pronta; quem envia é você, nada sai sozinho e não há custo.
+- Gerar um novo código cancela o anterior.
+
+### Na loja (cliente)
+- Na tela de entrada, link "Esqueci minha senha".
+- Sem código: a tela orienta a pedir o código à Auravit pelo WhatsApp, com botão que abre a conversa.
+- Com código: a pessoa informa e-mail, código, CPF (ou o telefone do cadastro, quando não houver CPF) e a nova senha.
+- Conferindo tudo, a senha é trocada e a pessoa já entra na conta.
 
 ```text
-Esqueci minha senha
-  e-mail + (chave pessoal  OU  código do admin) + nova senha
-        -> confere -> troca a senha -> entra na conta
+Cliente pede ajuda no WhatsApp -> admin gera o código e envia
+Cliente: e-mail + código + CPF/telefone + nova senha -> entra na conta
 ```
 
+### Por que CPF ou telefone não bastam sozinhos
+- São dados que outras pessoas podem conhecer (familiares, quem viu um comprovante), então liberariam a conta para terceiros.
+- Por isso eles entram como conferência extra, junto do código que só o admin gera.
+
 ### Proteções
-- Cinco tentativas erradas bloqueiam a chave ou o código; a partir daí só um novo código do admin libera.
+- Cinco tentativas erradas cancelam o código; é preciso gerar outro.
 - Mensagem de erro sempre igual ("Dados não conferem"), sem revelar se o e-mail tem conta.
-- Chaves e códigos ficam guardados embaralhados; nem o admin consegue ler a chave pessoal de alguém.
-- Cada código gerado fica registrado com data e admin responsável.
+- O código fica guardado embaralhado e cada geração fica registrada com data e admin responsável.
 
 ## Ordem de construção
-1. Guardar chaves e códigos com segurança.
-2. Tela "Esqueci minha senha" no mesmo visual da entrada (fundo claro, painel azul, página única).
-3. Chave de recuperação no cadastro e em Minha conta.
-4. Botão "Gerar código de acesso" no detalhe do cliente.
-5. Testes das regras (validade, uso único, bloqueio) e conferência nas telas, computador e celular.
+1. Guardar os códigos com segurança.
+2. Botão "Gerar código de acesso" no detalhe do cliente.
+3. Tela "Esqueci minha senha" no mesmo visual da entrada (fundo claro, painel azul, página única).
+4. Testes das regras (validade, uso único, bloqueio, conferência de CPF/telefone) e conferência nas telas, computador e celular.
 
 ## Detalhes técnicos
-- Nova tabela `account_recovery` (`user_id`, `kind` = `personal` | `admin`, `secret_hash`, `expires_at`, `used_at`, `failed_attempts`, `created_by`, `created_at`), com RLS ligado e sem políticas de acesso para visitantes ou clientes; leitura e escrita apenas pelo servidor.
-- Funções de servidor (`createServerFn`) em `src/lib/account-recovery.functions.ts`:
-  - `createPersonalRecoveryKey` (usuário conectado) e `createAdminResetCode` (exige papel `admin`), ambas devolvendo o segredo uma única vez e salvando só o hash.
-  - `resetPasswordWithSecret` (pública): valida e-mail + segredo, validade, uso único e tentativas, e troca a senha com o cliente de servidor já existente em `src/integrations/supabase/client.server.ts`.
+- Nova tabela `password_reset_codes` (`user_id`, `code_hash`, `expires_at`, `used_at`, `failed_attempts`, `created_by`, `created_at`), com RLS ligado e sem políticas para visitantes ou clientes; acesso apenas pelo servidor.
+- Funções de servidor (`createServerFn`) em `src/lib/password-reset.functions.ts`:
+  - `createAdminResetCode` (exige papel `admin`): devolve o código uma única vez e salva só o hash.
+  - `resetPasswordWithCode` (pública): valida e-mail, código, validade, uso único, tentativas e CPF/telefone contra `clients`, e troca a senha com o cliente de servidor de `src/integrations/supabase/client.server.ts`.
 - `AuthScreen.tsx`: terceiro modo "recuperar" reaproveitando campos, medidor de força da senha e animações atuais.
-- `minha-conta.tsx`: cartão "Chave de recuperação"; detalhe do cliente no admin: botão e janela com o código.
-- Testes unitários para geração/normalização do segredo e para as regras de validade e bloqueio.
+- Conferência do telefone pelos dígitos normalizados, como já é feito no reaproveitamento de cliente por telefone.
 
 ## Ideias opcionais
 - Lista "Códigos gerados" no painel, com quem gerou e se foi usado.
-- Lembrete discreto em Minha conta para quem ainda não gerou a chave.
